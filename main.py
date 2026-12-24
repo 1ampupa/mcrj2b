@@ -23,5 +23,5 @@ for item in contents:
 elapsed = (time.perf_counter() - start) * 1000
 
 print(f"[INFO] Conversion completed! Took {elapsed:.2f} ms")
-print(f"[INFO] Summary\nTotal: {len(contents)}\nSuccess: {success_count} Failed: {len(contents) - success_count}")
+print(f"[INFO] Summary\nTotal: {len(contents)} file(s)\nSuccess: {success_count} Failed: {len(contents) - success_count}")
 input("Press enter to exit.")
