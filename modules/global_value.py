@@ -1,7 +1,7 @@
-from modules.utils import Utilities
-
-from pathlib import Path
 import shutil
+from pathlib import Path
+
+from modules.utils import Utilities
 
 class GlobalValue:
 

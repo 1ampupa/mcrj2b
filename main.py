@@ -4,6 +4,8 @@ from pathlib import Path
 from modules.global_value import GlobalValue
 from modules.conversion import Conversion
 
+print("Welcome to mcrj2b.")
+
 GlobalValue.setup()
 
 contents: list[Path] = Conversion.get_contents(GlobalValue.INPUT_DIR)
