@@ -4,6 +4,7 @@ from pathlib import Path
 from typing import Any
 
 from modules.global_value import GlobalValue
+from modules.converter.shapeless import ShapelessConverter
 
 class Conversion:
 
@@ -11,7 +12,6 @@ class Conversion:
 
     @classmethod
     def get_contents(cls, input_dir: Path) -> list[Path] :
-        item_count: int = 0
         items: list[Path] = []
 
         if not input_dir.exists():
@@ -84,44 +84,6 @@ class Conversion:
                 result: dict = data.get("result", None)
                 if ingredients is None or result is None:
                     raise ValueError("Missing required field(s): ingredients, result.")
-                return ("minecraft:recipe_shapeless", {
-                    "description": {
-                        "identifier": f"{GlobalValue.NAMESPACE}:{target.stem}"
-                    },
-                    "tags": [
-                        "crafting_table"
-                    ],
-                    "unlock": [
-                        {
-                            "context": "AlwaysUnlocked"
-                        }
-                    ],
-                    "ingredients": cls.get_ingredients(ingredients),
-                    "result": cls.get_result(result)
-                })
+                return ShapelessConverter.convert(target, ingredients, result)
             case _:
                 raise NotImplementedError(recipe_type)
-
-    @staticmethod
-    def get_ingredients(ingredients: list[str]) -> list[dict]:
-        converted: list = []
-        for ingredient in ingredients:
-            if (ingredient.startswith("#")):
-                converted.append({"tag": ingredient.removeprefix("#")})
-            else:
-                converted.append({"item": ingredient})
-            
-        return converted
-
-    @staticmethod
-    def get_result(result: dict) -> dict :
-        item: str = result.get("id", None)
-        count: int = result.get("count", 1)
-        if item is None:
-            raise ValueError("Missing 'id' field in 'result' field.")
-        converted: dict = {
-            "item": item,
-            "count": count
-        }
-
-        return converted
