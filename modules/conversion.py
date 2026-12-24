@@ -1,10 +1,10 @@
 import json
 import io
 from pathlib import Path
-from typing import Any
 
 from modules.global_value import GlobalValue
 from modules.converter.shapeless import ShapelessConverter
+from modules.converter.shaped import ShapedConverter
 
 class Conversion:
 
@@ -26,8 +26,10 @@ class Conversion:
     @classmethod
     def try_convert(cls, target: Path) -> bool:
         name: str = target.name
-        output_file: Path = GlobalValue.OUTPUT_DIR / target
-        output_file = GlobalValue.OUTPUT_DIR / output_file.relative_to(".output/.input")
+
+        relative_path = target.relative_to(GlobalValue.INPUT_DIR)
+        output_file = GlobalValue.OUTPUT_DIR / relative_path
+        
         output_file.parent.mkdir(parents=True, exist_ok=True)
         result: dict = {
             "format_version": cls.BE_VERSION
@@ -39,7 +41,7 @@ class Conversion:
 
                 if recipe_type is None:
                     print(f"[FAIL] {name} has no type field!")
-                    return
+                    return False
                 
                 recipe = cls.convert_by_type(target, recipe_type, data)
                 result[recipe[0]] = recipe[1]
@@ -59,9 +61,6 @@ class Conversion:
         except NotImplementedError as e:
             print(f"[FAIL] {name} has an unknown type field: {e}")
             return False
-        except ValueError as e:
-            print(f"[FAIL] {name} is an incompleted recipe: {e}")
-            return False
         except FileNotFoundError as e:
             print(f"[FAIL] {name} not found: {e}")
             return False
@@ -74,16 +73,32 @@ class Conversion:
         except OSError as e:
             print(f"[FAIL] OS Error at file {name}: {e}")
             return False
+        except ValueError as e:
+            print(f"[FAIL] {name} is an incompleted recipe: {e}")
+            return False
+        except AttributeError as e:
+            print(f"[FAIL] {name} has an attribute error: {e}")
+            return False
 
     @classmethod
     def convert_by_type(cls, target: Path, recipe_type: str, data: dict) -> tuple[str, dict]:
-        name: str = target.name
         match (recipe_type):
             case "minecraft:crafting_shapeless":
-                ingredients: list[str] = data.get("ingredients", None)
-                result: dict = data.get("result", None)
-                if ingredients is None or result is None:
+                ingredients: list[str] | None = data.get("ingredients", None)
+                result: dict | None = data.get("result", None)
+
+                if not ingredients or not result:
                     raise ValueError("Missing required field(s): ingredients, result.")
+                
                 return ShapelessConverter.convert(target, ingredients, result)
+            case "minecraft:crafting_shaped":
+                pattern: list[str] | None = data.get("pattern", None)
+                key: dict | None = data.get("key", None)
+                result: dict | None = data.get("result", None)
+
+                if not pattern or not key or not result:
+                    raise ValueError("Missing required field(s): pattern, key, result.")
+
+                return ShapedConverter.convert(target, pattern, key, result)
             case _:
                 raise NotImplementedError(recipe_type)

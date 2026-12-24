@@ -16,7 +16,7 @@ class GlobalValue:
 
         # output directory
         if cls.OUTPUT_DIR.is_dir() and any(cls.OUTPUT_DIR.rglob("*.json")):
-            confirm: bool = Utilities.askConfirmation(
+            confirm: bool = Utilities.ask_confirmation(
                 "Contents of the '.output' folder needs to be deleted before conversion."
             )
 

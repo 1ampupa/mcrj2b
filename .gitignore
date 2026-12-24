@@ -1,6 +1,7 @@
 # mcrj2b
 .input/
 .output/
+.backup/
 
 # Python cache
 __pycache__/
