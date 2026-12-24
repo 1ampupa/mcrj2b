@@ -1,6 +1,7 @@
 from pathlib import Path
 
 from modules.global_value import GlobalValue
+from modules.utils import Utilities
 
 class ShapelessConverter:
 
@@ -19,30 +20,14 @@ class ShapelessConverter:
                 }
             ],
             "ingredients": cls.get_ingredients(ingredients),
-            "result": cls.get_result(result)
+            "result": Utilities.get_item_result(result)
         })
 
     @staticmethod
     def get_ingredients(ingredients: list[str]) -> list[dict]:
-        converted: list = []
+        converted: list[dict[str, str]] = []
         for ingredient in ingredients:
-            if (ingredient.startswith("#")):
-                converted.append({"tag": ingredient.removeprefix("#")})
-            else:
-                converted.append({"item": ingredient})
+            converted.append(Utilities.resolve_item_reference(ingredient))
             
-        return converted
-    
-    @staticmethod
-    def get_result(result: dict) -> dict :
-        item: str = result.get("id", None)
-        count: int = result.get("count", 1)
-        if item is None:
-            raise ValueError("Missing 'id' field in 'result' field.")
-        converted: dict = {
-            "item": item,
-            "count": count
-        }
-
         return converted
     
